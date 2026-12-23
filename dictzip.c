@@ -35,10 +35,6 @@
 
 #define BUFFERSIZE 10240
 
-#define OUT_BUFFER_SIZE 0xffffL
-
-#define IN_BUFFER_SIZE ((unsigned long)((double)(OUT_BUFFER_SIZE - 12) * 0.89))
-
 /* For gzip-compatible header, as defined in RFC 1952 */
 
 				/* Magic for GZIP (rfc1952)                */
@@ -329,7 +325,7 @@ static enum  DZ_ERRORS dict_read_header( const char *filename,
 	 header->version      = getc( str ) << 0;
 	 header->version     |= getc( str ) << 8;
 	 
-	 if (header->version != 1)
+	 if (header->version != 1 && header->version != 2)
 	 {
 	    err_internal( __func__,
 			  "dzip header version %d not supported\n",
@@ -340,10 +336,21 @@ static enum  DZ_ERRORS dict_read_header( const char *filename,
    
 	 header->chunkLength  = getc( str ) << 0;
 	 header->chunkLength |= getc( str ) << 8;
+	 if (header->version == 2)
+	 {
+	     header->chunkLength |= getc( str ) << 16;
+	     header->chunkLength |= getc( str ) << 24;
+	 }
 	 header->chunkCount   = getc( str ) << 0;
 	 header->chunkCount  |= getc( str ) << 8;
-	 
-	 if (header->chunkCount <= 0) {
+	 if (header->version == 2)
+	 {
+	     header->chunkCount |= getc( str ) << 16;
+	     header->chunkCount |= getc( str ) << 24;
+	 }
+
+	 if (header->chunkCount <= 0 || header->chunkCount > 0x8000
+	     || header->chunkLength <= 0 || header->chunkLength > 0x40000) {
 	    fclose( str );
 	    return DZ_ERR_INVALID_FORMAT;
 	 }
@@ -358,6 +365,11 @@ static enum  DZ_ERRORS dict_read_header( const char *filename,
          for (i = 0; i < header->chunkCount; i++) {
 	    header->chunks[i]  = getc( str ) << 0;
 	    header->chunks[i] |= getc( str ) << 8;
+	    if(header->version == 2)
+	    {
+		header->chunks[i] |= getc( str ) << 16;
+		header->chunks[i] |= getc( str ) << 24;
+	    }
 	 }
 	 header->type = DICT_DZIP;
       } else {
@@ -588,7 +600,8 @@ char *dict_data_read_ (
    unsigned long end;
    int           count;
    char          *inBuffer;
-   char          outBuffer[OUT_BUFFER_SIZE];
+   char          *outBuffer;
+   unsigned long max_compressed_chunk_size;
    int           firstChunk, lastChunk;
    int           firstOffset, lastOffset;
    int           i, j;
@@ -676,6 +689,20 @@ char *dict_data_read_ (
       firstOffset = start - firstChunk * h->chunkLength;
       lastChunk   = end / h->chunkLength;
       lastOffset  = end - lastChunk * h->chunkLength;
+
+      max_compressed_chunk_size = 0;
+      for( i= firstChunk; i <= lastChunk; i++)
+        if( max_compressed_chunk_size < h->chunks[ i ] )
+          max_compressed_chunk_size = h->chunks[ i ];
+
+      outBuffer = xmalloc( max_compressed_chunk_size );
+      if( !outBuffer )
+      {
+          xfree( buffer );
+          strcpy( h->errorString, dz_error_str( DZ_ERR_NOMEMORY ) );
+          return 0;
+      }
+
       PRINTF(DBG_UNZIP,
 	     ("   start = %lu, end = %lu\n"
 	      "firstChunk = %d, firstOffset = %d,"
@@ -724,19 +751,8 @@ char *dict_data_read_ (
 	    {
 	      strcpy( h->errorString, dz_error_str( DZ_ERR_NOMEMORY ) );
 	      xfree( buffer );
+	      xfree( outBuffer );
 	      return 0;
-	    }
-
-	    if (h->chunks[i] >= OUT_BUFFER_SIZE ) {
-/*
-	       err_internal( __func__,
-			     "h->chunks[%d] = %d >= %ld (OUT_BUFFER_SIZE)\n",
-			     i, h->chunks[i], OUT_BUFFER_SIZE );
-*/
-              sprintf( h->errorString, "h->chunks[%d] = %d >= %ld (OUT_BUFFER_SIZE)\n",
-                       i, h->chunks[i], OUT_BUFFER_SIZE );
-              xfree( buffer );
-              return 0;
 	    }
 
 #ifdef __WIN32
@@ -744,7 +760,7 @@ char *dict_data_read_ (
       readed = 0;
       if( pos != INVALID_SET_FILE_POINTER || GetLastError() != NO_ERROR )
         ReadFile( h->fd, outBuffer, h->chunks[ i ], &readed, 0 );
-      if( h->chunks[ i ] != (int)readed )
+      if( h->chunks[ i ] != readed )
 #else
       if ( fseek( h->fd, h->offsets[ i ], SEEK_SET ) != 0 ||
            fread( outBuffer, h->chunks[ i ], 1, h->fd ) != 1 )
@@ -752,10 +768,11 @@ char *dict_data_read_ (
       {
         strcpy( h->errorString, dz_error_str( DZ_ERR_READFILE ) );
         xfree( buffer );
+        xfree( outBuffer );
         return 0;
       }
 
-      dict_data_filter( outBuffer, &count, OUT_BUFFER_SIZE, preFilter );
+      dict_data_filter( outBuffer, &count, max_compressed_chunk_size, preFilter );
 	 
 	    h->zStream.next_in   = (Bytef *)outBuffer;
 	    h->zStream.avail_in  = h->chunks[i];
@@ -766,6 +783,7 @@ char *dict_data_read_ (
 //	       err_fatal( __func__, "inflate: %s\n", h->zStream.msg );
 	      sprintf( h->errorString, "inflate: %s\n", h->zStream.msg );
 	      xfree( buffer );
+	      xfree( outBuffer );
 	      return 0;
 	    }
 	    if (h->zStream.avail_in)
@@ -778,6 +796,7 @@ char *dict_data_read_ (
 	      sprintf( h->errorString, "inflate did not flush (%d pending, %d avail)\n",
 		       h->zStream.avail_in, h->zStream.avail_out );
 	      xfree( buffer );
+	      xfree( outBuffer );
 	      return 0;
 	    }
 	    
@@ -803,6 +822,7 @@ char *dict_data_read_ (
 		 sprintf( h->errorString, "Length = %d instead of %d\n",
 			  count, h->chunkLength );
 		 xfree( buffer );
+		 xfree( outBuffer );
 		 return 0;
 	       }
 	       memcpy( pt, inBuffer + firstOffset,
@@ -819,6 +839,7 @@ char *dict_data_read_ (
 	 }
       }
       *pt = '\0';
+      xfree( outBuffer );
       break;
    case DICT_UNKNOWN:
 //      err_fatal( __func__, "Cannot read unknown file type\n" );

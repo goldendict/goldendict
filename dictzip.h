@@ -81,7 +81,7 @@ typedef struct dictData {
    int           version;
    int           chunkLength;
    int           chunkCount;
-   int           *chunks;
+   unsigned long *chunks;
    unsigned long *offsets;	/* Sum-scan of chunks. */
    const char    *origFilename;
    const char    *comment;
