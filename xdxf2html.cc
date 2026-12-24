@@ -68,6 +68,22 @@ QDomElement fakeElement( QDomDocument & dom )
   return dom.createElement( "b" );
 }
 
+void removeScripts( QDomElement element )
+{
+// xdxf content shouldn't contain any scripts
+  QDomElement child = element.firstChildElement();
+  while( !child.isNull() )
+  {
+    QDomElement next = child.nextSiblingElement();
+    removeScripts( child );
+
+    if ( child.tagName().compare( "script", Qt::CaseInsensitive ) == 0 )
+      element.removeChild(child);
+
+    child = next;
+  }
+}
+
 string convert( string const & in, DICT_TYPE type, map < string, string > const * pAbrv,
                 Dictionary::Class *dictPtr,  IndexedZip * resourceZip,
                 bool isLogicalFormat, unsigned revisionNumber, QString * headword )
@@ -141,6 +157,8 @@ string convert( string const & in, DICT_TYPE type, map < string, string > const 
 
     return in;
   }
+
+  removeScripts( dd.documentElement() );
 
   QDomNodeList nodes = dd.elementsByTagName( "ex" ); // Example
 
