@@ -275,12 +275,12 @@
     <message>
         <location filename="../articleview.cc" line="222"/>
         <source>Phrase not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Frase não encontrada</translation>
     </message>
     <message>
         <location filename="../articleview.cc" line="230"/>
         <source>%1 of %2 matches</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 de %2 ocorrências</translation>
     </message>
     <message>
         <location filename="../articleview.cc" line="1813"/>
@@ -336,7 +336,7 @@
     <message>
         <location filename="../articleview.cc" line="2053"/>
         <source>Sound files (*.wav *.ogg *.oga *.mp3 *.mp4 *.aac *.flac *.mid *.wv *.ape);;All files (*.*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Arquivos de som (*.wav *.ogg *.oga *.mp3 *.mp4 *.aac *.flac *.mid *.wv *.ape);;Todos os arquivos (*.*)</translation>
     </message>
     <message>
         <location filename="../articleview.cc" line="2179"/>
@@ -498,12 +498,30 @@ If another GoldenDict instance is running, the second instance exits immediately
 Otherwise, all options affect the initial state of the new instance, WORD or URI is translated in the new instance&apos;s main window.
 
 Assigning a global keyboard shortcut to the &quot;goldendict --toggle-scan-popup&quot; command in system preferences emulates a scanning-mode-toggling global hotkey.</source>
-        <translation type="unfinished"></translation>
+        <translation>Uso:
+  goldendict [OPÇÃO]... [PALAVRA|URI]
+
+Programa de consulta a dicionários GoldenDict
+
+  PALAVRA			Uma palavra, ou uma frase entre aspas, para traduzir
+  URI				&quot;[golden]dict://[/]palavra ou frase para traduzir[/]&quot;
+
+Opções:
+  -h, --help			Mostra a ajuda da linha de comando e sai
+  --log-to-file			Ativa o modo de depuração
+  --toggle-scan-popup		Ativa ou desativa o modo de definição semiautomática
+  --group-name=GRUPO		Define GRUPO como o grupo de dicionários atual da janela principal
+  --popup-group-name=GRUPO	Define GRUPO como o grupo de dicionários atual da janela pop-up
+
+Se outra instância do GoldenDict estiver em execução, a segunda instância é encerrada imediatamente, as opções --toggle-scan-popup, --group-name e --popup-group-name afetam a instância em execução, e PALAVRA ou URI é traduzida na janela pop-up dessa instância.
+Caso contrário, todas as opções afetam o estado inicial da nova instância, e PALAVRA ou URI é traduzida na janela principal da nova instância.
+
+Atribuir um atalho de teclado global ao comando &quot;goldendict --toggle-scan-popup&quot; nas preferências do sistema simula uma tecla de atalho global que ativa ou desativa o modo de definição semiautomática.</translation>
     </message>
     <message>
         <location filename="../main.cc" line="462"/>
         <source>GoldenDict command-line help</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajuda da linha de comando do GoldenDict</translation>
     </message>
 </context>
 <context>
@@ -3177,7 +3195,7 @@ Para encontrar os símbolos &apos;*&apos;, &apos;?&apos;, &apos;[&apos;, &apos;]
         <location filename="../mainwindow.cc" line="4245"/>
         <location filename="../mainwindow.cc" line="4335"/>
         <source>XML files (*.xml);;All files (*.*)</source>
-        <translation>Arquivos XML (* .xml) ;; Todos os arquivos (*. *)</translation>
+        <translation>Arquivos XML (*.xml);;Todos os arquivos (*.*)</translation>
     </message>
     <message>
         <location filename="../mainwindow.cc" line="4264"/>
@@ -4045,30 +4063,33 @@ Ative essa opção para solucionar o problema.</translation>
     <message>
         <location filename="../preferences.ui" line="1160"/>
         <source>Maximum network cache size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamanho máximo do cache de rede:</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="1167"/>
         <source>Maximum disk space occupied by GoldenDict&apos;s network cache in
 %1
 If set to 0 the network disk cache will be disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Espaço máximo em disco ocupado pelo cache de rede do GoldenDict em
+%1
+Se definido como 0, o cache de rede em disco será desativado.</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="1172"/>
         <source> MiB</source>
-        <translation type="unfinished"></translation>
+        <translation> MiB</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="1185"/>
         <source>When this option is enabled, GoldenDict
 clears its network cache from disk during exit.</source>
-        <translation type="unfinished"></translation>
+        <translation>Quando esta opção está ativada, o GoldenDict
+limpa seu cache de rede do disco ao sair.</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="1189"/>
         <source>Clear network cache on exit</source>
-        <translation type="unfinished"></translation>
+        <translation>Limpar o cache de rede ao sair</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="1227"/>
@@ -4226,17 +4247,18 @@ Não é necessário habilitar esta opção se você não usa esses tipos de prog
         <location filename="../preferences.ui" line="1786"/>
         <source>Turn this option on to ignore unreasonably long input text
 from mouse-over, selection, clipboard or command line</source>
-        <translation type="unfinished"></translation>
+        <translation>Ative esta opção para ignorar textos de entrada longos demais vindos
+do ponteiro do mouse, da seleção, da área de transferência ou da linha de comando</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="1790"/>
         <source>Ignore input phrases longer than</source>
-        <translation type="unfinished"></translation>
+        <translation>Ignorar frases de entrada com mais de</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="1800"/>
         <source>Input phrases longer than this size will be ignored</source>
-        <translation type="unfinished"></translation>
+        <translation>Frases de entrada maiores que este tamanho serão ignoradas</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="1823"/>
@@ -4297,7 +4319,7 @@ from mouse-over, selection, clipboard or command line</source>
     <message>
         <location filename="../preferences.cc" line="185"/>
         <source> MB</source>
-        <translation type="unfinished"></translation>
+        <translation> MB</translation>
     </message>
     <message>
         <location filename="../preferences.cc" line="667"/>
@@ -4849,7 +4871,7 @@ obter sua própria chave.</translation>
     <message>
         <location filename="../sources.ui" line="43"/>
         <source>&lt;b&gt;Dictionary paths cannot be added or removed, because GoldenDict is in portable mode. See the &lt;i&gt;Portable mode&lt;/i&gt; section in GoldenDict Help.&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Não é possível adicionar nem remover caminhos de dicionários, porque o GoldenDict está no modo portátil. Consulte a seção &lt;i&gt;Portable mode&lt;/i&gt; na Ajuda do GoldenDict.&lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../sources.ui" line="357"/>
